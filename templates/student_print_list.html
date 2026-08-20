@@ -17,7 +17,7 @@
 <body>
 
 <div class="header">
-  <img src="{{ url_for('static', filename='img/logo.png') }}" height="55"><br>
+  <img src="{{ url_for('static', filename='img/logo.jpeg') }}" height="55"><br>
   <h2>{{ college.COLLEGE_NAME }}</h2>
   <p>{{ college.COLLEGE_FULL_NAME }}</p>
   <h5>Students List {% if trade_filter %} - {{ trade_filter }}{% endif %}{% if shift_filter %} ({{ shift_filter }}){% endif %}</h5>
