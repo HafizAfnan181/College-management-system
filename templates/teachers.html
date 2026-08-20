@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold text-success mb-2"><i class="bi bi-person-badge"></i> Teachers ({{ teachers|length }})</h4>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('teachers.add_teacher') }}" class="btn btn-gtti"><i class="bi bi-person-plus"></i> Add Teacher</a>
+    <a href="{{ url_for('teachers.report') }}" class="btn btn-outline-gtti"><i class="bi bi-clipboard-data"></i> Reports</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Today's Attendance &mdash; {{ today }}</div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('teachers.mark_attendance') }}">
+      <input type="hidden" name="date" value="{{ today }}">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr><th>Photo</th><th>Name</th><th>Rank</th><th>Trade</th><th>Contact</th>
+                <th>Present</th><th>Absent</th><th class="no-print">Actions</th></tr>
+          </thead>
+          <tbody>
+          {% for t in teachers %}
+            <tr>
+              <td>
+                {% if t.photo %}<img src="{{ url_for('static', filename=t.photo) }}" class="avatar-thumb">
+                {% else %}<i class="bi bi-person-circle fs-4 text-secondary"></i>{% endif %}
+              </td>
+              <td>{{ t.name }}</td>
+              <td>{{ t.rank_title }}</td>
+              <td>{{ t.trade }}</td>
+              <td>{{ t.contact_no }}</td>
+              <td><input type="radio" name="status_{{ t.id }}" value="Present" class="form-check-input"
+                    {% if t.today_status == 'Present' or t.today_status == 'Not Marked' %}checked{% endif %}></td>
+              <td><input type="radio" name="status_{{ t.id }}" value="Absent" class="form-check-input"
+                    {% if t.today_status == 'Absent' %}checked{% endif %}></td>
+              <input type="hidden" name="teacher_id" value="{{ t.id }}">
+              <td class="no-print">
+                <div class="d-flex gap-1">
+                  <a href="{{ url_for('teachers.edit_teacher', teacher_id=t.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                  <form method="POST" action="{{ url_for('teachers.delete_teacher', teacher_id=t.id) }}" class="confirm-delete" data-name="{{ t.name }}">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-4">No teachers added yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if teachers %}
+      <button type="submit" class="btn btn-gtti"><i class="bi bi-save"></i> Save Today's Attendance</button>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

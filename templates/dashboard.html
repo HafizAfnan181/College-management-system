@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold text-success mb-2"><i class="bi bi-speedometer2"></i> Dashboard</h4>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('dashboard.backup_excel') }}" class="btn btn-outline-gtti">
+      <i class="bi bi-cloud-arrow-down"></i> Backup (Excel)
+    </a>
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger">
+      <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="stat-card green">
+      <i class="bi bi-people-fill bg-icon"></i>
+      <div class="stat-label">Total Students</div>
+      <div class="stat-number">{{ total_students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card blue">
+      <i class="bi bi-calendar2-check bg-icon"></i>
+      <div class="stat-label">Present Today</div>
+      <div class="stat-number">{{ present_today }} / {{ total_students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card orange">
+      <i class="bi bi-cash-coin bg-icon"></i>
+      <div class="stat-label">Fees Due</div>
+      <div class="stat-number">{{ fees_due }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card grey">
+      <i class="bi bi-person-badge bg-icon"></i>
+      <div class="stat-label">Teachers / Staff</div>
+      <div class="stat-number">{{ total_teachers }} / {{ total_staff }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-bar-chart-line"></i> Daily Attendance Trend (Trade-wise: Today vs Yesterday)</div>
+      <div class="card-body">
+        <canvas id="attendanceChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-diagram-3"></i> Trade-wise Snapshot ({{ today }})</div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Trade</th><th>Total</th><th>Present</th></tr></thead>
+          <tbody>
+          {% for t in trade_totals %}
+            <tr>
+              <td>{{ t.trade }}</td>
+              <td>{{ t.total }}</td>
+              <td><span class="badge badge-present">{{ t.present }}</span></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <a href="{{ url_for('attendance.mark_page') }}" class="text-decoration-none">
+      <div class="card text-center py-3"><i class="bi bi-calendar2-plus fs-2 text-success"></i><div class="mt-2 fw-semibold">Mark Attendance</div></div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{{ url_for('students.add_student') }}" class="text-decoration-none">
+      <div class="card text-center py-3"><i class="bi bi-person-plus fs-2 text-success"></i><div class="mt-2 fw-semibold">Add Student</div></div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{{ url_for('fees.list_fees') }}" class="text-decoration-none">
+      <div class="card text-center py-3"><i class="bi bi-cash-stack fs-2 text-success"></i><div class="mt-2 fw-semibold">Check Fee Status</div></div>
+    </a>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+fetch("{{ url_for('attendance.chart_data') }}")
+  .then(r => r.json())
+  .then(data => {
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [
+          { label: 'Yesterday (' + data.yesterday_label + ')', data: data.yesterday, backgroundColor: '#a5d6a7' },
+          { label: 'Today (' + data.today_label + ')', data: data.today, backgroundColor: '#2e7d32' }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  });
+</script>
+{% endblock %}

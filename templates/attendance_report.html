@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Attendance Report{% endblock %}
+{% block content %}
+
+<h4 class="fw-bold text-success mb-3"><i class="bi bi-clipboard-data"></i> Attendance Reports</h4>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label">Report Type</label>
+        <select name="type" class="form-select" id="reportType">
+          <option value="daily" {% if report_type=='daily' %}selected{% endif %}>Daily</option>
+          <option value="monthly" {% if report_type=='monthly' %}selected{% endif %}>Monthly</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Trade</label>
+        <select name="trade" class="form-select">
+          <option value="">All Trades</option>
+          {% for t in trades %}
+            <option value="{{ t }}" {% if trade==t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Shift</label>
+        <select name="shift" class="form-select">
+          <option value="">Both</option>
+          <option value="Morning" {% if shift=='Morning' %}selected{% endif %}>Morning</option>
+          <option value="Evening" {% if shift=='Evening' %}selected{% endif %}>Evening</option>
+        </select>
+      </div>
+      <div class="col-md-2" id="dateWrap">
+        <label class="form-label">Date</label>
+        <input type="date" name="date" class="form-control" value="{{ the_date }}">
+      </div>
+      <div class="col-md-2" id="monthWrap">
+        <label class="form-label">Month</label>
+        <input type="month" name="month" class="form-control" value="{{ month }}">
+      </div>
+      <div class="col-md-1">
+        <button class="btn btn-gtti w-100"><i class="bi bi-search"></i></button>
+      </div>
+    </form>
+
+    <div class="mt-3 d-flex gap-2 flex-wrap">
+      <a class="btn btn-outline-gtti" target="_blank"
+         href="{{ url_for('attendance.print_report', type=report_type, trade=trade, shift=shift, date=the_date, month=month) }}">
+        <i class="bi bi-printer"></i> Print
+      </a>
+      <a class="btn btn-outline-gtti"
+         href="{{ url_for('attendance.export_excel', type=report_type, trade=trade, shift=shift, date=the_date, month=month) }}">
+        <i class="bi bi-file-earmark-excel"></i> Export to Excel
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Results ({{ rows|length }} records)</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>Roll No</th><th>Name</th><th>Father Name</th><th>Trade</th><th>Shift</th><th>Date</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td>{{ r.roll_no }}</td><td>{{ r.name }}</td><td>{{ r.father_name }}</td>
+            <td>{{ r.trade }}</td><td>{{ r.shift }}</td><td>{{ r.att_date }}</td>
+            <td>
+              {% if r.status=='Present' %}<span class="badge badge-present">Present</span>
+              {% else %}<span class="badge badge-absent">Absent</span>{% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No records found.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleDateMonth() {
+  const type = document.getElementById('reportType').value;
+  document.getElementById('dateWrap').style.display = type === 'daily' ? '' : 'none';
+  document.getElementById('monthWrap').style.display = type === 'monthly' ? '' : 'none';
+}
+document.getElementById('reportType').addEventListener('change', toggleDateMonth);
+toggleDateMonth();
+</script>
+{% endblock %}

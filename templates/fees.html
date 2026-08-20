@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Fees{% endblock %}
+{% block content %}
+
+<h4 class="fw-bold text-success mb-3"><i class="bi bi-cash-coin"></i> Fee Status (Yearly)</h4>
+
+{% if due_count > 0 %}
+<div class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <strong>{{ due_count }}</strong> student(s) have fee due / overdue. System auto-flags 2nd-year fee once 1 year is completed.
+</div>
+{% endif %}
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Trade</label>
+        <select name="trade" class="form-select">
+          <option value="">All Trades</option>
+          {% for t in trades %}
+            <option value="{{ t }}" {% if trade_filter==t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Shift</label>
+        <select name="shift" class="form-select">
+          <option value="">Both</option>
+          <option value="Morning" {% if shift_filter=='Morning' %}selected{% endif %}>Morning</option>
+          <option value="Evening" {% if shift_filter=='Evening' %}selected{% endif %}>Evening</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <div class="form-check mt-4">
+          <input class="form-check-input" type="checkbox" name="due_only" value="1" id="dueOnly" {% if only_due %}checked{% endif %}>
+          <label class="form-check-label" for="dueOnly">Show Due / Overdue Only</label>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-gtti w-100"><i class="bi bi-search"></i> Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Roll No</th><th>Name</th><th>Trade</th><th>Shift</th>
+            <th>Year</th><th>Due Date</th><th>Status</th><th>Paid Date</th><th>Mark Paid</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td>{{ r.roll_no }}</td>
+            <td>{{ r.name }}</td>
+            <td>{{ r.trade }}</td>
+            <td>{{ r.shift }}</td>
+            <td>Year {{ r.year_number }} / {{ r.duration_years }}</td>
+            <td>{{ r.due_date }}</td>
+            <td>
+              {% if r.fee_status == 'paid' %}<span class="badge badge-paid">Paid</span>
+              {% elif r.fee_status == 'due' %}<span class="badge badge-due">Due</span>
+              {% else %}<span class="badge badge-upcoming">Upcoming</span>{% endif %}
+            </td>
+            <td>{{ r.paid_date or '-' }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('fees.toggle_paid', fee_id=r.fee_id) }}">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" onchange="this.form.submit()"
+                         {% if r.paid %}checked{% endif %}>
+                </div>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9" class="text-center text-muted py-4">No fee records found.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

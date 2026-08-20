@@ -1,0 +1,96 @@
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==============================
+# Virtual Environment
+# ==============================
+venv/
+.venv/
+env/
+ENV/
+
+# ==============================
+# Environment / Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# IDE / Editor
+# ==============================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==============================
+# OS generated files
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# Python testing / coverage
+# ==============================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# ==============================
+# Flask / runtime files
+# ==============================
+instance/
+*.log
+
+# ==============================
+# Uploaded user files
+# ==============================
+static/uploads/students/*
+static/uploads/teachers/*
+static/uploads/staff/*
+
+# Keep upload folders in Git
+!static/uploads/students/.gitkeep
+!static/uploads/teachers/.gitkeep
+!static/uploads/staff/.gitkeep
+
+# ==============================
+# Backups
+# ==============================
+backups/*
+!backups/.gitkeep
+
+# ==============================
+# Database files
+# ==============================
+*.db
+*.sqlite
+*.sqlite3
+
+# ==============================
+# Build / distribution
+# ==============================
+build/
+dist/
+*.egg-info/
+
+# ==============================
+# Executables / generated files
+# ==============================
+*.exe
+*.spec
+
+# ==============================
+# Temporary files
+# ==============================
+*.tmp
+*.temp
+*.bak

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if teacher else 'Add' }} Teacher{% endblock %}
+{% block content %}
+
+<h4 class="fw-bold text-success mb-3">
+  <i class="bi bi-person-{{ 'gear' if teacher else 'plus' }}"></i> {{ 'Edit Teacher' if teacher else 'Add New Teacher' }}
+</h4>
+
+<div class="card">
+  <div class="card-body">
+    <form method="POST" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-3 text-center">
+          {% if teacher and teacher.photo %}
+            <img src="{{ url_for('static', filename=teacher.photo) }}" class="avatar-lg mb-2">
+          {% else %}
+            <div class="avatar-lg mb-2 d-flex align-items-center justify-content-center bg-light mx-auto">
+              <i class="bi bi-person fs-1 text-secondary"></i>
+            </div>
+          {% endif %}
+          <label class="form-label">Photo</label>
+          <input type="file" name="photo" class="form-control" accept="image/*">
+        </div>
+        <div class="col-md-9">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="name" class="form-control" required value="{{ teacher.name if teacher else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Contact No</label>
+              <input type="text" name="contact_no" class="form-control" value="{{ teacher.contact_no if teacher else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Rank</label>
+              <select name="rank_title" class="form-select">
+                {% for r in ranks %}
+                  <option value="{{ r }}" {% if teacher and teacher.rank_title==r %}selected{% endif %}>{{ r }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Belongs to Trade</label>
+              <select name="trade" class="form-select">
+                <option value="">General / Not Trade-specific</option>
+                {% for t in trades %}
+                  <option value="{{ t }}" {% if teacher and teacher.trade==t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-gtti"><i class="bi bi-save"></i> Save</button>
+        <a href="{{ url_for('teachers.list_teachers') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

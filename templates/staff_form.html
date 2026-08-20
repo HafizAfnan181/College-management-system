@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if staff else 'Add' }} Staff{% endblock %}
+{% block content %}
+
+<h4 class="fw-bold text-success mb-3">
+  <i class="bi bi-person-{{ 'gear' if staff else 'plus' }}"></i> {{ 'Edit Staff Member' if staff else 'Add New Staff Member' }}
+</h4>
+
+<div class="card">
+  <div class="card-body">
+    <form method="POST" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-3 text-center">
+          {% if staff and staff.photo %}
+            <img src="{{ url_for('static', filename=staff.photo) }}" class="avatar-lg mb-2">
+          {% else %}
+            <div class="avatar-lg mb-2 d-flex align-items-center justify-content-center bg-light mx-auto">
+              <i class="bi bi-person fs-1 text-secondary"></i>
+            </div>
+          {% endif %}
+          <label class="form-label">Photo</label>
+          <input type="file" name="photo" class="form-control" accept="image/*">
+        </div>
+        <div class="col-md-9">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="name" class="form-control" required value="{{ staff.name if staff else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Contact No</label>
+              <input type="text" name="contact_no" class="form-control" value="{{ staff.contact_no if staff else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Rank</label>
+              <select name="rank_title" class="form-select">
+                {% for r in ranks %}
+                  <option value="{{ r }}" {% if staff and staff.rank_title==r %}selected{% endif %}>{{ r }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-gtti"><i class="bi bi-save"></i> Save</button>
+        <a href="{{ url_for('staff.list_staff') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

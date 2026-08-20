@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold text-success mb-2"><i class="bi bi-people-fill"></i> Students ({{ students|length }})</h4>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('students.add_student') }}" class="btn btn-gtti"><i class="bi bi-person-plus"></i> Add Student</a>
+    <a href="{{ url_for('students.print_all_students', trade=trade_filter, shift=shift_filter) }}" target="_blank" class="btn btn-outline-gtti">
+      <i class="bi bi-printer"></i> Print List
+    </a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Trade</label>
+        <select name="trade" class="form-select">
+          <option value="">All Trades</option>
+          {% for t in trades %}
+            <option value="{{ t }}" {% if trade_filter==t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Shift</label>
+        <select name="shift" class="form-select">
+          <option value="">Both Shifts</option>
+          <option value="Morning" {% if shift_filter=='Morning' %}selected{% endif %}>Morning (2 Years)</option>
+          <option value="Evening" {% if shift_filter=='Evening' %}selected{% endif %}>Evening (1 Year)</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Search</label>
+        <input type="text" name="q" class="form-control" placeholder="Name, Roll No, CNIC, Father Name" value="{{ search }}">
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-gtti w-100"><i class="bi bi-search"></i> Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="studentsTable">
+        <thead>
+          <tr>
+            <th>Photo</th><th>Roll No</th><th>Name</th><th>Father Name</th>
+            <th>Trade</th><th>Shift</th><th>Phone</th><th>Status</th><th class="no-print">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for s in students %}
+          <tr>
+            <td>
+              {% if s.photo %}
+                <img src="{{ url_for('static', filename=s.photo) }}" class="avatar-thumb" alt="photo">
+              {% else %}
+                <i class="bi bi-person-circle fs-3 text-secondary"></i>
+              {% endif %}
+            </td>
+            <td>{{ s.roll_no }}</td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.father_name }}</td>
+            <td>{{ s.trade }}</td>
+            <td>{{ s.shift }} ({{ s.duration_years }}yr)</td>
+            <td>{{ s.phone }}</td>
+            <td>
+              {% if s.status == 'Active' %}<span class="badge bg-success">Active</span>
+              {% else %}<span class="badge bg-secondary">{{ s.status }}</span>{% endif %}
+            </td>
+            <td class="no-print">
+              <div class="d-flex gap-1">
+                <a href="{{ url_for('students.print_student', student_id=s.id) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Print"><i class="bi bi-printer"></i></a>
+                <a href="{{ url_for('students.edit_student', student_id=s.id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                <form method="POST" action="{{ url_for('students.delete_student', student_id=s.id) }}" class="confirm-delete" data-name="{{ s.name }}">
+                  <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9" class="text-center text-muted py-4">No students found.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

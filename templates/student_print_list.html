@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Students List - {{ college.COLLEGE_NAME }}</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; padding: 25px; }
+  .header { text-align:center; border-bottom: 3px solid #2e7d32; padding-bottom: 10px; margin-bottom: 20px;}
+  .header h2 { color:#1b5e20; margin-bottom:0;}
+  table { width:100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #999; padding: 6px 8px; text-align:left; }
+  th { background:#e8f5e9; color:#1b5e20; }
+  .no-print { text-align:center; margin-top:20px; }
+  @media print { .no-print { display:none; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <img src="{{ url_for('static', filename='img/logo.png') }}" height="55"><br>
+  <h2>{{ college.COLLEGE_NAME }}</h2>
+  <p>{{ college.COLLEGE_FULL_NAME }}</p>
+  <h5>Students List {% if trade_filter %} - {{ trade_filter }}{% endif %}{% if shift_filter %} ({{ shift_filter }}){% endif %}</h5>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th><th>Roll No</th><th>Name</th><th>Father Name</th><th>Trade</th>
+      <th>Shift</th><th>Phone</th><th>Admission Date</th><th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for s in students %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ s.roll_no }}</td>
+      <td>{{ s.name }}</td>
+      <td>{{ s.father_name }}</td>
+      <td>{{ s.trade }}</td>
+      <td>{{ s.shift }}</td>
+      <td>{{ s.phone }}</td>
+      <td>{{ s.admission_date }}</td>
+      <td>{{ s.status }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div class="no-print">
+  <button onclick="window.print()">Print</button>
+</div>
+</body>
+</html>
